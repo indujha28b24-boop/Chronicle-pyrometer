@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Parchment Pyrometer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/seal-emblem.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="gameShell" class="game-shell">
+    <!-- Top Gameplay HUD -->
+    <header id="gameplayHud" class="hud-bar hidden" aria-label="Workshop Status">
+      <div class="hud-group hud-title-group">
+        <span id="hudLevelLabel" class="hud-level-label">Level 1: The Apprentice's Workshop</span>
+        <div id="hudKilnSummaries" class="hud-kiln-summaries"></div>
+      </div>
+
+      <div class="hud-meters">
+        <div class="meter-box" title="Marginalia Ink Remaining">
+          <span class="meter-label">Ink</span>
+          <div class="meter-track">
+            <div id="hudInkFill" class="meter-fill meter-ink" style="width: 100%"></div>
+          </div>
+          <span id="hudInkText" class="meter-val">100%</span>
+        </div>
+
+        <div class="meter-box" title="Rising Floodwater Tier">
+          <span class="meter-label">Tide</span>
+          <div class="meter-track">
+            <div id="hudWaterFill" class="meter-fill meter-water" style="width: 0%"></div>
+          </div>
+          <span id="hudWaterText" class="meter-val">Tier 0/1</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-stats-group">
+        <span id="hudProgressText" class="hud-stat-pill">Matches 0/3 • Sealed 0/1</span>
+        <span id="hudScoreText" class="hud-stat-pill hud-score">Score: 0</span>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btnHudPause" type="button" class="btn-hud" title="Pause (P)">Pause</button>
+        <button id="btnHudRestart" type="button" class="btn-hud" title="Restart Level (R)">Restart</button>
+        <button id="btnHudMute" type="button" class="btn-hud" title="Toggle Audio (M)">Audio</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main class="canvas-stage">
+      <canvas id="gameCanvas" width="1280" height="720" tabindex="0" aria-label="The Parchment Pyrometer Workshop"></canvas>
+
+      <!-- Manuscript Screen Overlays -->
+      <div id="overlayContainer" class="overlay-container">
+        <!-- MAIN MENU -->
+        <section id="screenMainMenu" class="parchment-panel menu-panel" aria-labelledby="gameTitleHeading">
+          <div class="seal-crest" aria-hidden="true">
+            <img src="assets/seal-emblem.svg" alt="" width="68" height="68" />
+          </div>
+          <p class="eyebrow-script">Illuminated Alchemical Puzzle</p>
+          <h1 id="gameTitleHeading" class="game-title">The Parchment Pyrometer</h1>
+          <p class="menu-lore">
+            Match luminous alchemical filaments to stabilize ancient manuscript kilns, shield fragile cores from melting,
+            outrace the rising floodwater, and seal the parchment before the marginalia ink fades away.
+          </p>
+          <div class="menu-actions">
+            <button id="btnMenuPlay" type="button" class="btn-primary">Play Workshop</button>
+            <button id="btnMenuLevels" type="button" class="btn-secondary">Select Level</button>
+            <button id="btnMenuInstructions" type="button" class="btn-secondary">Instructions &amp; Controls</button>
+            <button id="btnMenuSound" type="button" class="btn-secondary">Sound: ON</button>
+          </div>
+          <p id="menuProgressHint" class="menu-hint"></p>
+        </section>
+
+        <!-- LEVEL SELECTION -->
+        <section id="screenLevelSelect" class="parchment-panel wide-panel hidden" aria-labelledby="levelSelectHeading">
+          <h2 id="levelSelectHeading" class="panel-heading">Workshop Chambers</h2>
+          <p class="panel-sub">Complete each illuminated chamber in order to unlock the next seal.</p>
+          <div id="levelCardsGrid" class="level-grid"></div>
+          <div class="panel-footer">
+            <button id="btnLevelBack" type="button" class="btn-secondary">Back to Menu</button>
+          </div>
+        </section>
+
+        <!-- INSTRUCTIONS / TUTORIAL -->
+        <section id="screenInstructions" class="parchment-panel wide-panel hidden" aria-labelledby="instructionsHeading">
+          <h2 id="instructionsHeading" class="panel-heading">Apprentice's Manual</h2>
+          <div class="manual-grid">
+            <div class="manual-card">
+              <h3>1. Match Colored Filaments</h3>
+              <p>Select or drag glowing filaments from the left loom onto matching kiln rune sockets. Correct matches cool the kiln; mismatches spike heat.</p>
+            </div>
+            <div class="manual-card">
+              <h3>2. Guard Fragile Cores</h3>
+              <p>Unsealed kilns heat over time. Above 75°, the fragile crystal core cracks and melts. Match filaments and pull the Kiln Lever to seal it!</p>
+            </div>
+            <div class="manual-card">
+              <h3>3. Outrace Rising Water</h3>
+              <p>Floodwater rises on a timer and submerges lower levers. Seal lower kilns first—or pull the upper <strong>Sluice Drain</strong> valve to pump water down.</p>
+            </div>
+            <div class="manual-card">
+              <h3>4. Preserve Marginalia Ink</h3>
+              <p>Watch the Ink meter and the fading border drawings. If the ink reaches 0% before all kilns are stabilized, the seal is lost.</p>
+            </div>
+          </div>
+          <div class="controls-box">
+            <strong>Controls:</strong>
+            <span><b>Mouse:</b> Click or drag filaments to sockets, click levers to pull.</span>
+            <span><b>Keyboard:</b> Arrow Keys move focus • Enter / Space select or pull • P Pause • R Restart • Esc Menu</span>
+          </div>
+          <div class="panel-footer">
+            <button id="btnInstructionsPlay" type="button" class="btn-primary">Begin Level 1</button>
+            <button id="btnInstructionsBack" type="button" class="btn-secondary">Back to Menu</button>
+          </div>
+        </section>
+
+        <!-- PAUSE SCREEN -->
+        <section id="screenPause" class="parchment-panel compact-panel hidden" aria-labelledby="pauseHeading">
+          <h2 id="pauseHeading" class="panel-heading">Workshop Paused</h2>
+          <p class="panel-sub">The kilns and hourglass rest while you study the manuscript.</p>
+          <div class="menu-actions">
+            <button id="btnPauseResume" type="button" class="btn-primary">Resume (P)</button>
+            <button id="btnPauseRestart" type="button" class="btn-secondary">Restart Level (R)</button>
+            <button id="btnPauseMute" type="button" class="btn-secondary">Sound: ON</button>
+            <button id="btnPauseMenu" type="button" class="btn-secondary">Main Menu (Esc)</button>
+          </div>
+        </section>
+
+        <!-- LEVEL COMPLETED SCREEN -->
+        <section id="screenLevelComplete" class="parchment-panel compact-panel hidden" aria-labelledby="completeTitle">
+          <p class="eyebrow-script">Seal Stabilized</p>
+          <h2 id="completeTitle" class="panel-heading">Level Complete</h2>
+          <p id="completeSubtitle" class="panel-sub"></p>
+          <div id="completeStats" class="stats-card"></div>
+          <div class="menu-actions">
+            <button id="btnCompleteNext" type="button" class="btn-primary">Next Chamber</button>
+            <button id="btnCompleteReplay" type="button" class="btn-secondary">Replay Level</button>
+            <button id="btnCompleteMenu" type="button" class="btn-secondary">Main Menu</button>
+          </div>
+        </section>
+
+        <!-- GAME OVER SCREEN -->
+        <section id="screenGameOver" class="parchment-panel compact-panel hidden" aria-labelledby="gameOverHeading">
+          <p class="eyebrow-script danger-text">Seal Ruined</p>
+          <h2 id="gameOverHeading" class="panel-heading">Workshop Lost</h2>
+          <p id="gameOverReason" class="panel-sub danger-text"></p>
+          <div id="gameOverStats" class="stats-card"></div>
+          <div class="menu-actions">
+            <button id="btnGameOverRestart" type="button" class="btn-primary">Try Again (R)</button>
+            <button id="btnGameOverMenu" type="button" class="btn-secondary">Main Menu</button>
+          </div>
+        </section>
+
+        <!-- FINAL VICTORY SCREEN -->
+        <section id="screenVictory" class="parchment-panel wide-panel victory-panel hidden" aria-labelledby="victoryHeading">
+          <div class="victory-crest" aria-hidden="true">
+            <img src="assets/seal-emblem.svg" alt="" width="84" height="84" />
+          </div>
+          <p class="eyebrow-script">Master of the Manuscript</p>
+          <h2 id="victoryHeading" class="victory-banner">THE ANCIENT SEAL IS RESTORED</h2>
+          <p class="panel-sub">
+            All four pyrometer chambers burn in perfect harmony, every fragile crystal endures, and the illuminated seal shines eternal.
+          </p>
+          <div id="victoryStats" class="stats-card"></div>
+          <div class="panel-footer">
+            <button id="btnVictoryReplay" type="button" class="btn-primary">Replay From Level 1</button>
+            <button id="btnVictoryMenu" type="button" class="btn-secondary">Main Menu</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="src/audio.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/puzzle.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
