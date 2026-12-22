@@ -546,3 +546,61 @@ body {
     filter: brightness(1.25);
   }
 }
+
+/* ================= RESPONSIVE IMPROVEMENTS ================= */
+
+@media (max-width: 768px) {
+  .game-shell {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .hud-bar {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .hud-meters {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .meter-track {
+    width: 75px;
+  }
+
+  .parchment-panel {
+    padding: 20px 14px;
+    max-height: 88vh;
+  }
+
+  .level-grid,
+  .manual-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .panel-footer {
+    flex-wrap: wrap;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .hud-title-group {
+    width: 100%;
+  }
+
+  .hud-stat-pill {
+    font-size: 0.75rem;
+    padding: 4px 7px;
+  }
+
+  .game-title {
+    font-size: 1.7rem;
+  }
+}
