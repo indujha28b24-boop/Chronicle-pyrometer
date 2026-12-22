@@ -58,3 +58,9 @@ PARCHMENT-PYROMETER/
 │   └── seal-emblem.svg
 └── README.md
 ```
+
+## Latest Updates
+
+- Improved game instructions.
+- Enhanced puzzle gameplay.
+- Updated project documentation.
