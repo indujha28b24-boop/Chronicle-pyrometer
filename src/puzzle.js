@@ -192,6 +192,7 @@
 
     update(dt) {
       if (this.outcome) return;
+      if (!Number.isFinite(dt) || dt <= 0) return;
 
       this.time += dt;
       if (this.statusTimer > 0) {
