@@ -97,8 +97,13 @@
       osc.connect(gain);
       gain.connect(targetGain || this.sfxGain);
 
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.onended = () => {
+  osc.disconnect();
+  gain.disconnect();
+};
+
+osc.start(now);
+osc.stop(now + duration + 0.02);
     }
 
     playNoise(duration, filterFreq, filterType, volume, delay) {
@@ -129,8 +134,14 @@
       filter.connect(gain);
       gain.connect(this.sfxGain);
 
-      src.start(now);
-      src.stop(now + duration + 0.02);
+      src.onended = () => {
+  src.disconnect();
+  filter.disconnect();
+  gain.disconnect();
+};
+
+src.start(now);
+src.stop(now + duration + 0.02);
     }
 
     startAmbientMusic() {
