@@ -381,7 +381,7 @@
       const items = this.getInteractiveElements();
       if (items.length === 0) return;
 
-      const current = this.getEntityById(this.focusedId) || items[0];
+      const current = items.find((item) => item.id === this.focusedId) || items[0];
 
       let best = null;
       let bestScore = Infinity;
