@@ -380,29 +380,58 @@
     moveFocus(dx, dy) {
       const items = this.getInteractiveElements();
       if (items.length === 0) return;
+
       const current = this.getEntityById(this.focusedId) || items[0];
+
       let best = null;
       let bestScore = Infinity;
 
       for (let i = 0; i < items.length; i++) {
         const cand = items[i];
+
         if (cand.id === current.id) continue;
+
         const vx = cand.x - current.x;
         const vy = cand.y - current.y;
         const proj = vx * dx + vy * dy;
-        if (proj <= 10) continue; // must lie in intended direction
+
+        if (proj <= 10) continue;
+
         const perp = Math.abs(vx * dy - vy * dx);
         const score = proj + perp * 2.1;
+
         if (score < bestScore) {
           bestScore = score;
           best = cand;
         }
       }
-      if (best) {
-        this.focusedId = best.id;
-      } else if (!this.getEntityById(this.focusedId)) {
-        this.focusedId = items[0].id;
+
+      // Wrap-around navigation
+      if (!best) {
+        let wrapScore = -Infinity;
+
+        for (let i = 0; i < items.length; i++) {
+          const cand = items[i];
+
+          if (cand.id === current.id) continue;
+
+          const vx = cand.x - current.x;
+          const vy = cand.y - current.y;
+          const proj = vx * dx + vy * dy;
+
+          if (proj >= -10) continue;
+
+          const perp = Math.abs(vx * dy - vy * dx);
+          const score = proj - perp * 2.1;
+
+          if (score > wrapScore) {
+            wrapScore = score;
+            best = cand;
+          }
+        }
       }
+
+      this.focusedId = best ? best.id : items[0].id;
     }
 
     activateEntity(entity, viaDrag) {
